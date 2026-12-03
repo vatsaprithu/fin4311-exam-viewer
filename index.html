@@ -1,0 +1,1297 @@
+<!DOCTYPE html><html lang="en-US"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer"><title>FIN 4311 Individual Exam</title><style>
+  :root {
+    --brand:#1F3864; --brand-light:#2E75B6; --accent:#f0a500;
+    --bg:#f7f9fc; --card:#ffffff; --border:#d5dde8;
+    --ok:#14804a; --ok-bg:#e3f5ec;
+    --err:#b42318; --err-bg:#fdecea;
+    --muted:#667085;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    background:var(--bg); color:#1a1a1a; line-height:1.5;
+    -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none;
+  }
+  input, textarea { -webkit-user-select:text; -moz-user-select:text; -ms-user-select:text; user-select:text; }
+  .wrap { max-width:820px; margin:0 auto; padding:28px 20px 80px; transition: max-width .2s; }
+  body.quiz-active .wrap { max-width:1200px !important; }
+  header.banner {
+    background:linear-gradient(135deg,var(--brand),var(--brand-light));
+    color:white; padding:28px 24px; border-radius:12px;
+    margin-bottom:20px; box-shadow:0 4px 14px rgba(31,56,100,.15);
+  }
+  header.banner h1 { margin:0 0 6px; font-size:22px; font-weight:700; }
+  header.banner p { margin:0; opacity:.92; font-size:14px; }
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:10px; padding:22px 24px; margin-bottom:18px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  h2 { color:var(--brand); font-size:18px; margin:0 0 12px; }
+  h3 { color:var(--brand); font-size:15px; margin:0 0 6px; }
+  label { font-weight:600; font-size:14px; display:block; margin-bottom:6px; }
+  input[type="text"], input[type="email"] {
+    width:100%; padding:10px 12px; font-size:15px; font-family:inherit;
+    border:1px solid var(--border); border-radius:6px; transition:border-color .15s;
+  }
+  input:focus { outline:none; border-color:var(--brand-light); box-shadow:0 0 0 3px rgba(46,117,182,.15); }
+  .form-row { margin-bottom:14px; }
+  button {
+    background:var(--brand); color:white; border:none;
+    padding:12px 24px; font-size:15px; font-weight:600;
+    border-radius:6px; cursor:pointer; font-family:inherit;
+    transition:background .15s;
+  }
+  button:hover { background:var(--brand-light); }
+  button:disabled { background:#aaa; cursor:not-allowed; }
+  .q {
+    padding:16px 18px; border:1px solid var(--border);
+    border-radius:8px; margin-bottom:16px; background:#fff;
+  }
+  .q.correct { background:var(--ok-bg); border-color:var(--ok); }
+  .q.incorrect { background:var(--err-bg); border-color:var(--err); }
+  .q-num { color:var(--brand-light); font-size:13px; font-weight:700; margin-bottom:4px; }
+  .q-text { font-size:15px; margin-bottom:10px; font-weight:500; }
+  .choices label {
+    display:block; padding:8px 12px; border:1px solid var(--border);
+    border-radius:6px; margin-bottom:6px; cursor:pointer; font-weight:400;
+    font-size:14px; background:#fafbfd; transition:all .1s;
+  }
+  .choices label:hover { background:#eef2f8; }
+  .choices input { margin-right:8px; }
+  .choices label.correct-ans { background:var(--ok-bg); border-color:var(--ok); font-weight:600; }
+  .choices label.wrong-ans { background:var(--err-bg); border-color:var(--err); }
+
+  /* ===== One-at-a-time quiz layout ===== */
+  .q-single { display:none; }
+  .q-single.active { display:block; }
+  .q-layout {
+    display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;
+  }
+  .q-left { }
+  .q-right { }
+  .scenario-box {
+    background:#f0f4f8; border:1px solid var(--border); border-left:4px solid var(--brand);
+    border-radius:8px; padding:14px 16px; margin-bottom:14px; font-size:13.5px; line-height:1.55;
+    max-height:400px; overflow-y:auto;
+  }
+  .scenario-box strong { color:var(--brand); }
+  .q-nav {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:18px; padding-top:14px; border-top:1px solid var(--border);
+  }
+  .q-nav button { min-width:120px; }
+  .q-nav .progress { font-size:13px; color:var(--muted); font-weight:600; }
+  .q-dots {
+    display:flex; gap:6px; flex-wrap:wrap; justify-content:center;
+    margin:10px 0;
+  }
+  .q-dots .dot {
+    width:28px; height:28px; border-radius:50%; border:2px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; cursor:pointer; transition:all .15s;
+    background:#fff; color:var(--muted);
+  }
+  .q-dots .dot.current { border-color:var(--brand); background:var(--brand); color:#fff; }
+  .q-dots .dot.answered { border-color:var(--ok); background:var(--ok-bg); color:var(--ok); }
+  .q-dots .dot.answered.current { background:var(--brand); color:#fff; }
+  .q-dots .dot.locked { border-color:#999; background:#e0e0e0; color:#666; opacity:.7; }
+  @media (max-width:800px) {
+    .q-layout { grid-template-columns:1fr; }
+  }
+  .explanation {
+    margin-top:10px; padding:10px 14px; background:#fff;
+    border-left:3px solid var(--brand-light); font-size:13px; color:#333; border-radius:4px;
+  }
+  .result-hero {
+    padding:30px 24px; text-align:center; border-radius:10px; margin-bottom:18px;
+  }
+  .result-hero.pass { background:var(--ok-bg); border:2px solid var(--ok); }
+  .result-hero.fail { background:var(--err-bg); border:2px solid var(--err); }
+  .result-hero .big { font-size:48px; font-weight:800; margin:8px 0; }
+  .result-hero.pass .big { color:var(--ok); }
+  .result-hero.fail .big { color:var(--err); }
+  .result-hero .label {
+    display:inline-block; padding:6px 16px; border-radius:20px;
+    font-weight:700; font-size:14px; letter-spacing:.5px;
+  }
+  .result-hero.pass .label { background:var(--ok); color:white; }
+  .result-hero.fail .label { background:var(--err); color:white; }
+  .muted { color:var(--muted); font-size:13px; }
+  .warn {
+    background:#fff8e1; border-left:4px solid var(--accent);
+    padding:12px 14px; margin:12px 0; font-size:14px; border-radius:4px;
+  }
+  .rules {
+    background:#fee; border:2px solid var(--err);
+    padding:16px 20px; margin:14px 0; border-radius:8px;
+  }
+  .rules h3 { color:var(--err); margin-bottom:8px; }
+  .rules ul { margin:8px 0; padding-left:22px; }
+  .rules li { margin-bottom:6px; font-size:14px; }
+  .info-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;
+  }
+  .info-pill {
+    background:#eef2f8; padding:10px 14px; border-radius:6px; font-size:13px;
+  }
+  .info-pill strong { display:block; color:var(--brand); margin-bottom:2px; }
+  .hidden { display:none !important; }
+  .deadline-ticker {
+    background:var(--brand); color:white; text-align:center;
+    padding:8px; font-size:13px; font-weight:600; border-radius:6px; margin-bottom:14px;
+  }
+  .countdown-good { background:var(--ok); }
+  .countdown-warn { background:var(--accent); color:#111; }
+  .countdown-closed { background:var(--err); }
+  .violations {
+    background:#fff0f0; border:1px solid var(--err); padding:8px 12px;
+    border-radius:6px; font-size:12px; color:var(--err); margin:10px 0;
+  }
+  .agree-row { margin-top:14px; padding:12px; background:#f7f9fc; border-radius:6px; }
+  .agree-row label { display:flex; align-items:flex-start; gap:8px; font-size:14px; font-weight:400; cursor:pointer; }
+  .agree-row input[type="checkbox"] { margin-top:3px; }
+  @media (max-width:600px) {
+    .info-grid { grid-template-columns:1fr; }
+    .result-hero .big { font-size:36px; }
+  }
+
+  /* ===== Built-in Calculator / Scratchpad (during quiz only) ===== */
+  #calcPanel {
+    position: fixed; top: 90px; right: 20px; width: 280px;
+    background: #fff; border: 2px solid var(--brand); border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); z-index: 9999;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    display: none;
+  }
+  #calcPanel.open { display: block; }
+  #calcPanel .header {
+    background: var(--brand); color: white; padding: 8px 12px;
+    border-radius: 8px 8px 0 0; font-weight: 700; font-size: 13px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: move;
+  }
+  #calcPanel .body { padding: 10px; }
+  #calcInput, #calcScratch {
+    width: 100%; font-family: "Courier New", monospace; font-size: 14px;
+    padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px;
+  }
+  #calcScratch { height: 120px; resize: vertical; margin-top: 6px; }
+  #calcResult {
+    padding: 8px 10px; margin-top: 6px; background: #eef2f8;
+    border-radius: 4px; font-family: "Courier New", monospace; font-size: 16px;
+    font-weight: 700; color: var(--brand); text-align: right; min-height: 20px;
+  }
+  #calcPanel .hint {
+    font-size: 11px; color: var(--muted); margin-top: 4px;
+  }
+  #calcPanel button.close-x {
+    background: transparent; color: white; border: none; font-size: 18px;
+    padding: 0 4px; cursor: pointer;
+  }
+  #calcPanel .keys {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px;
+  }
+  #calcPanel .keys button {
+    padding: 8px 0; font-size: 14px; background: #f0f2f5;
+    color: #111; border: 1px solid #d0d6df; border-radius: 4px; cursor: pointer;
+  }
+  #calcPanel .keys button:hover { background: #e0e4eb; }
+  #calcPanel .keys button.op { background: #e6eef8; color: var(--brand); font-weight: 700; }
+  #calcPanel .keys button.clear { background: #fdecea; color: var(--err); font-weight: 700; }
+  #calcToggle {
+    position: fixed; top: 20px; right: 20px; z-index: 9998;
+    background: var(--brand); color: white; border: none;
+    padding: 10px 16px; font-size: 14px; font-weight: 700;
+    border-radius: 6px; cursor: pointer; display: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  }
+  #calcToggle.visible { display: block; }
+
+  /* ===== Timer bar during quiz ===== */
+  #timerBar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10000;
+    padding: 10px 16px; background: var(--brand); color: white;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 15px; font-weight: 700; text-align: center;
+    display: none; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  #timerBar.visible { display: block; }
+  #timerBar.warning { background: var(--accent); color: #111; animation: pulse 1s infinite; }
+  #timerBar.expired { background: var(--err); color: white; animation: pulse 0.6s infinite; }
+  @keyframes pulse { 0%{opacity:1;} 50%{opacity:.7;} 100%{opacity:1;} }
+  body.quiz-active { padding-top: 44px; }
+  .q-text table.data { border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  .q-text table.data th, .q-text table.data td { border: 1px solid var(--border); padding: 4px 10px; text-align: right; }
+  .q-text table.data th:first-child, .q-text table.data td:first-child { text-align: left; }
+  .q-text table.data th { background: #eef2f8; }
+  .submitted-box { text-align: center; padding: 28px 20px; }
+  .submitted-box .big { font-size: 40px; font-weight: 800; color: var(--brand); }
+  /* toggles sit below the fixed timer bar during the exam */
+  body.quiz-active #calcToggle { top: 52px; }
+  #sheetToggle {
+    position: fixed; top: 20px; right: 160px; z-index: 9998;
+    background: #14804a; color: white; border: none; padding: 10px 16px; font-size: 14px; font-weight: 700;
+    border-radius: 6px; cursor: pointer; display: none; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  }
+  body.quiz-active #sheetToggle { top: 52px; }
+  #sheetToggle.visible { display: block; }
+  #sheetPanel {
+    position: fixed; top: 100px; left: 20px; width: 880px; height: 440px; min-width: 360px; min-height: 200px;
+    background: #fff; border: 2px solid #14804a; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.2);
+    z-index: 9999; display: none; flex-direction: column; resize: both; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  }
+  #sheetPanel.open { display: flex; }
+  #sheetHeader { background: #14804a; color: #fff; padding: 6px 10px; cursor: move; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
+  #sheetHeader button { background: transparent; color: #fff; border: none; font-size: 18px; cursor: pointer; padding: 0 4px; }
+  #sheetBar { display: flex; gap: 6px; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  #sheetRef { min-width: 46px; font-weight: 700; color: #14804a; white-space: nowrap; }
+  #sheetFx { flex: 1; font-family: Consolas, monospace; font-size: 13px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; }
+  #sheetGridWrap { flex: 1; overflow: auto; }
+  #sheetGrid { border-collapse: collapse; font-size: 13px; }
+  #sheetGrid th { background: #eef2f8; border: 1px solid #c9d2df; font-weight: 600; color: #444; padding: 2px 4px; position: sticky; top: 0; z-index: 1; min-width: 28px; }
+  #sheetGrid th.rowh { position: sticky; left: 0; z-index: 2; }
+  #sheetGrid td { border: 1px solid #d5dde8; padding: 0; }
+  #sheetGrid input { width: 84px; border: none; padding: 3px 5px; font-size: 13px; text-align: right; font-family: inherit; background: transparent; }
+  #sheetGrid input:focus { outline: 2px solid #14804a; background: #f3fbf6; text-align: left; }
+  #sheetGrid input.err { color: var(--err); }
+  #sheetGrid input.sel { background: #dcefe3; }
+  #sheetGrid input.sel:focus { background: #f3fbf6; }
+  #sheetFillBtns { font-size: 12px; color: #444; white-space: nowrap; }
+  #sheetFillBtns button { padding: 3px 8px; font-size: 13px; margin-left: 2px; background: #eef2f8; color: #1f2d3d; border: 1px solid #c9d2df; border-radius: 4px; }
+  #sheetTip { height: 18px; font: 12px/18px Consolas, monospace; color: #333; border-bottom: 1px solid var(--border); padding: 1px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sheetTip.show { background: #fffbe6; }
+  #sheetTip b { color: #14804a; }
+  #sheetHint { font-size: 11px; color: var(--muted); padding: 3px 8px; border-top: 1px solid var(--border); }
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+</style></head><body>
+<div id="timerBar" aria-label="Exam timer">Time remaining</div>
+<button type="button" id="calcToggle" onclick="document.getElementById('calcPanel').classList.toggle('open')">🧮 Calculator</button>
+<div id="calcPanel">
+  <div class="header" id="calcHeader">
+    <span>🧮 Calculator &amp; Scratchpad</span>
+    <button class="close-x" onclick="document.getElementById('calcPanel').classList.remove('open')">×</button>
+  </div>
+  <div class="body">
+    <input type="text" id="calcInput" placeholder="Type an expression, then press Enter" autocomplete="off">
+    <div id="calcResult">0</div>
+    <div class="keys">
+      <button onclick="calcAppend('7')">7</button><button onclick="calcAppend('8')">8</button><button onclick="calcAppend('9')">9</button><button class="op" onclick="calcAppend('/')">÷</button>
+      <button onclick="calcAppend('4')">4</button><button onclick="calcAppend('5')">5</button><button onclick="calcAppend('6')">6</button><button class="op" onclick="calcAppend('*')">×</button>
+      <button onclick="calcAppend('1')">1</button><button onclick="calcAppend('2')">2</button><button onclick="calcAppend('3')">3</button><button class="op" onclick="calcAppend('-')">−</button>
+      <button onclick="calcAppend('0')">0</button><button onclick="calcAppend('.')">.</button><button onclick="calcEval()">=</button><button class="op" onclick="calcAppend('+')">+</button>
+      <button onclick="calcAppend('(')">(</button><button onclick="calcAppend(')')">)</button><button class="clear" onclick="calcBackspace()">⌫</button><button class="clear" onclick="calcClear()">C</button>
+    </div>
+    <div class="hint">Examples: <code>6570000/365</code>, <code>(720+540)-(410+120)</code></div>
+    <textarea id="calcScratch" placeholder="Scratchpad — use this for multi-step work."></textarea>
+  </div>
+</div>
+
+<!-- ===== Built-in Spreadsheet ===== -->
+<button type="button" id="sheetToggle" onclick="toggleSheet()">📊 Spreadsheet</button>
+<div id="sheetPanel">
+  <div id="sheetHeader"><span>📊 Spreadsheet (drag to move, corner to resize)</span><button onclick="toggleSheet(false)">×</button></div>
+  <div id="sheetBar"><span id="sheetRef">A1</span><input id="sheetFx" placeholder="Value or formula, e.g. =B2*C2/365 or =SUM(B2:B5)" autocomplete="off"><span id="sheetFillBtns">Fill <button type="button" onmousedown="event.preventDefault()" onclick="sheetFill('down')" title="Fill down (Ctrl+D): copies the top cell of the selection into the cells below">↓</button><button type="button" onmousedown="event.preventDefault()" onclick="sheetFill('up')" title="Fill up: copies the bottom cell of the selection into the cells above">↑</button><button type="button" onmousedown="event.preventDefault()" onclick="sheetFill('right')" title="Fill right (Ctrl+R): copies the left cell of the selection into the cells to its right">→</button><button type="button" onmousedown="event.preventDefault()" onclick="sheetFill('left')" title="Fill left: copies the right cell of the selection into the cells to its left">←</button></span><button type="button" onclick="sheetClear()" style="padding:4px 10px;font-size:12px;background:#fdecea;color:var(--err);">Clear all</button></div>
+  <div id="sheetTip" aria-live="polite"></div>
+  <div id="sheetGridWrap"><table id="sheetGrid"></table></div>
+  <div id="sheetHint"><b>NPV(rate, future cash flows)</b> discounts from year 1. Add year 0 separately. <b>IRR(cash flows, [guess])</b> includes year 0. &nbsp; Formulas start with = &nbsp;•&nbsp; + - * / ^ % ( ) &nbsp;•&nbsp; ranges like B2:B5 &nbsp;•&nbsp; $ locks a reference: $B$1 &nbsp;•&nbsp; Enter = down, Tab = right &nbsp;•&nbsp; F2 or double-click edits a cell<br>Select cells (drag or Shift+click), then Ctrl+D fills down, Ctrl+R fills right, or use the Fill buttons &nbsp;•&nbsp; Ctrl+Enter fills the selection &nbsp;•&nbsp; Ctrl+Z undoes &nbsp;•&nbsp; on a Mac use Control, not Command<br>While typing a formula, click or drag over cells to insert them &nbsp;•&nbsp; SUM AVERAGE MIN MAX SUMPRODUCT ROUND ROUNDUP INT ABS EXP IF &nbsp;•&nbsp; PMT RATE NPER PV FV (type =PV( to see its arguments)</div>
+</div>
+
+<main class="wrap" id="main">
+<header class="banner"><h1>FIN 4311 · Bank Management</h1><p id="edition">Individual exam</p></header>
+<section id="notice" class="card"><h2 id="stage">Exam setup</h2><p id="message" role="status"></p>
+<div id="login" hidden><label id="passwordLabel">TA access password <input id="pass" type="password" autocomplete="off"></label>
+<label id="emailLabel">UTEP email <input id="email" type="email" autocomplete="off"></label>
+<button id="begin">Begin exam</button></div>
+<div id="receiptBox" hidden><a id="download" download="FIN4311_final.json">Download my final JSON</a> · <a id="alternate" download="FIN4311_final.json">Alternate download</a><p id="receipt" role="status"></p></div>
+</section>
+<section id="writing" hidden><p class="card" id="instructions">Show your method in the working box or spreadsheet for each question. Keep full precision until the end. Round dollars to cents and duration to four decimal places. One basis point is 0.0001. You may use one handwritten formula sheet, front and back.</p>
+<button id="fullscreen" hidden>Enter fullscreen</button><nav class="card" id="nav" aria-label="Questions"></nav><div id="questions"></div>
+<section class="card"><h2>Finish early</h2><label><input id="ready" type="checkbox"> My work is complete. Freeze my answers now.</label><button id="finish">Finalize my exam</button></section></section></main>
+
+<style>
+body{font:16px/1.45 Arial,sans-serif;color:#182a42;background:#f4f7fa} .wrap{max-width:960px;margin:auto;padding:16px} .banner{background:#173858;color:white;padding:20px;border-radius:6px}
+h1,h2,p{margin:0 0 .65em}.card{background:white;border:1px solid #c7d4df;border-radius:6px;padding:20px;margin:15px 0}.card label{display:block;margin:12px 0 5px}.card input:not([type=checkbox]),.card textarea{font:inherit;padding:7px;border:1px solid #708396;border-radius:4px}
+textarea.answer{width:100%;box-sizing:border-box;min-height:60px}textarea.working{min-height:90px} button,a{font:inherit} .card button{padding:8px 14px;background:#173858;color:white;border:0;border-radius:4px;cursor:pointer}#nav a{margin-right:1em}.q{scroll-margin-top:115px}#timerBar{z-index:10004}.help{color:#38566b;font-size:.95em} [hidden]{display:none!important}
+#message{white-space:pre-line}#sheetHint{line-height:1.35}#sheetPanel,#calcPanel{z-index:11002}#saveState{font-size:14px}
+</style>
+<style>#nav button{margin:.15em}#receiptBox a{display:inline-block;padding:.6em .3em}#fullscreen{padding:.4em .9em}</style><script>const $ = id => document.getElementById(id);
+const openAt = Date.parse("2026-12-04T14:00:00-07:00");
+const freezeAt = Date.parse("2026-12-04T16:00:00-07:00");
+const closeAt = Date.parse("2026-12-04T16:15:00-07:00");
+const encoder = new TextEncoder(), decoder = new TextDecoder();
+const embedded = null;
+const localFile = embedded !== null;
+const initialClock = Date.now(), initialTick = performance.now();
+function clock() { return Math.max(Date.now(), initialClock + performance.now() - initialTick); }
+function iso(t) { return new Date(t).toISOString(); }
+function unpack(s) { return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0)); }
+function pack(b) {
+  let result = ""; for (let i=0;i<b.length;i+=8192) result += String.fromCharCode(...b.subarray(i,i+8192));
+  return btoa(result);
+}
+async function sha(s) {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(s)));
+  return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+}
+let packet, exam, state, storageKey, cryptoKey, finalFile, screen = "", busy = false;
+let currentState = null, currentKey = "", pending = Promise.resolve(), saving = 0, lastSave = "";
+let tabLock = null, locked = false;
+function info(s) { $("message").textContent=s; }
+function saveState() {
+  if (screen!=="writing" || clock()>=freezeAt || !state || state.finalizedAt) return;
+  state.answers={};
+  for(const el of $("questions").querySelectorAll("textarea")) state.answers[el.id]=el.value;
+  state.raw={...sheet}; state.scratchpad=$("calcScratch").value; state.calculator=$("calcInput").value;
+  persist();
+}
+function persist() {
+  const snapshot=JSON.stringify(state), key=cryptoKey, slot=storageKey;
+  saving++;
+  pending=pending.then(async()=>{
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const data=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,encoder.encode(snapshot)));
+    localStorage.setItem(slot,JSON.stringify([pack(iv),pack(data)]));
+    lastSave="Saved on this laptop";
+  }).catch(()=>{lastSave="Local save failed. Keep this window open and tell the TA.";}).finally(()=>saving--);
+}
+async function readState() {
+  const entry=localStorage.getItem(storageKey);
+  if (!entry) return null;
+  const [iv,data]=JSON.parse(entry);
+  return JSON.parse(decoder.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unpack(iv)},cryptoKey,unpack(data))));
+}
+async function openPacket() {
+  let rawKey;
+  if (localFile) {
+    const password=$("pass").value; $("pass").value="";
+    const material=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);
+    rawKey=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unpack(packet.salt),iterations:310000},material,256);
+  } else rawKey=unpack(packet.key);
+  const key=await crypto.subtle.importKey("raw",rawKey,"AES-GCM",false,["encrypt","decrypt"]);
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unpack(packet.iv)},key,unpack(packet.data));
+  const content=JSON.parse(decoder.decode(plain));
+  if(await sha(content.paper)!==content.digest)throw Error("Question file could not be verified.");
+  cryptoKey=key; exam={...content,questions:JSON.parse(content.paper)};
+  storageKey="fin4311:"+content.id+":"+(localFile?"C":"B")+":"+content.digest;
+}
+async function claimTab() {
+  if(locked || !navigator.locks) return true;
+  return new Promise((resolve,reject)=>{
+    navigator.locks.request(storageKey,{ifAvailable:true},async lock=>{
+      if(!lock){resolve(false);return;}
+      locked=true; resolve(true); await new Promise(release=>tabLock=release);locked=false;
+    }).catch(reject);
+  });
+}
+function clearPaper() {
+  $("writing").hidden=true; $("questions").replaceChildren(); $("nav").replaceChildren();
+  for (const id of ["calcPanel","sheetPanel"]) $(id).classList.remove("open");
+  for (const id of ["calcToggle","sheetToggle","timerBar"]) $(id).classList.remove("visible");
+  document.body.classList.remove("quiz-active");
+  currentState=null; sheet={}; sheetUndo=null; sheetMemo=null; sheetRender();
+  for(const id of ["calcInput","calcScratch","sheetFx","pass"]) $(id).value="";
+  $("calcResult").textContent="0"; $("notice").hidden=false;
+}
+function closed() {
+  if(screen==="closed")return;
+  screen="closed"; clearPaper(); exam=null; finalFile=null; state=null;
+  if($("download").hasAttribute("href"))URL.revokeObjectURL($("download").href);
+  for(const id of ["download","alternate"])$(id).removeAttribute("href");
+  $("login").hidden=true; $("receiptBox").hidden=true; $("receipt").textContent="";
+  $("stage").textContent="Exam access closed";
+  info("The 4:15 p.m. El Paso deadline has passed. Give the TA any final JSON you already downloaded.");
+  if(tabLock)tabLock();
+}
+function lobby() {
+  const now=clock();
+  if(now>=closeAt)return closed();
+  const waiting=now<openAt, grace=now>=freezeAt;
+  screen="lobby"; $("login").hidden=false;
+  $("passwordLabel").hidden=!localFile || !!exam; $("emailLabel").hidden=waiting || grace;
+  $("stage").textContent=waiting?"Setup check passed":grace?"Writing closed":"Begin or resume your exam";
+  $("begin").hidden=waiting && (!localFile || !!exam);
+  $("begin").textContent=waiting?"Check TA password":grace?"Open saved submission":"Begin or resume exam";
+  info(waiting?"The file opens on this laptop. Writing begins Friday at 2:00 p.m. El Paso time.":grace?
+    "Only a previously saved sitting on this laptop can download a final JSON before 4:15 p.m.":
+    "Writing ends at 4:00 p.m. El Paso time. Download your final JSON and give it to the TA before 4:15 p.m.");
+}
+function render() {
+  screen="writing"; $("notice").hidden=true; $("writing").hidden=false; $("login").hidden=true;
+  const workLabel="Working or spreadsheet cell references";
+  for(const q of exam.questions){
+    const card=document.createElement("section");card.className="q card";card.id=q.id;
+    const link=document.createElement("button"); link.type="button"; link.textContent=q.id.toUpperCase();
+    link.onclick=()=>card.scrollIntoView(); $("nav").append(link);
+    const title=document.createElement("h2");title.textContent=q.id.slice(1)+". "+q.title+" · "+q.points+" points";
+    const prompt=document.createElement("p");prompt.textContent=q.prompt;card.append(title,prompt);
+    for(const f of [...q.fields,{id:q.id+"_work",label:workLabel}]){
+      const label=document.createElement("label");label.htmlFor=f.id;label.textContent=f.label+(f.points?" ("+f.points+" pt)":"");
+      const input=document.createElement("textarea");input.id=f.id;input.className=f.points?"answer":"answer working";
+      input.maxLength=25000;input.value=state.answers[f.id]||"";card.append(label,input);
+    }
+    $("questions").append(card);
+  }
+  currentState={sheet:{...state.raw}};sheetLoad();
+  $("calcScratch").value=state.scratchpad;$("calcInput").value=state.calculator;calcTryEval();
+  for(const id of ["calcToggle","sheetToggle","timerBar"])$(id).classList.add("visible");
+  document.body.classList.add("quiz-active");$("fullscreen").hidden=!localFile||!document.documentElement.requestFullscreen;
+  tick();
+}
+async function freeze(when,reason) {
+  if(!state||screen==="freezing"||screen==="closed")return;
+  screen="freezing";
+  if(!state.finalizedAt){state.finalizedAt=iso(when);state.reason=reason;persist();}
+  clearPaper();$("login").hidden=true;$("stage").textContent="Writing closed";
+  info("Preparing your final JSON…");
+  sheet={...state.raw};sheetMemo=new Map();
+  const computed={};
+  try{
+    for(const cell of Object.keys(sheet)){try{computed[cell]=sheetValue(cell,new Set())??"";}catch(e){computed[cell]=e.message;}}
+  }finally{sheet={};sheetMemo=null;}
+  const payload=JSON.stringify({schema:"FIN4311-written-v1",examId:exam.id,questionDigest:exam.digest,
+    mode:"exam",name:exam.name,email:state.email,startedAt:state.startedAt,finalizedAt:state.finalizedAt,
+    deadline:iso(freezeAt),reason:state.reason,events:[],browserContingency:localFile,
+    answers:state.answers,spreadsheet:{raw:state.raw,computed},scratchpad:state.scratchpad,calculator:state.calculator});
+  const checksum=await sha(payload);
+  if(clock()>=closeAt||screen==="closed")return closed();
+  finalFile=JSON.stringify({checksum,checksumAlgorithm:"SHA-256",payload});
+  $("download").href=URL.createObjectURL(new Blob([finalFile],{type:"application/json"}));
+  $("alternate").href="data:application/json;charset=utf-8;base64,"+encodeURIComponent(pack(encoder.encode(finalFile)));
+  screen="submission";$("receiptBox").hidden=false;
+  info("Download your final JSON now. Give the file to Debanik and have him check that he received it before 4:15 p.m. El Paso time.");
+  $("receipt").textContent="File check code "+checksum.slice(0,16).toUpperCase();
+}
+async function begin() {
+  if(busy||screen!=="lobby")return;
+  busy=true;
+  try{
+    if(!exam)await openPacket();
+    if(clock()>=closeAt)return closed();
+    if(clock()<openAt){lobby();info("TA password accepted. Writing opens at 2:00 p.m. El Paso time.");return;}
+    if(!(await claimTab())){info("This exam is already open in another window on this laptop.");return;}
+    const recovered=await readState(), now=clock(), email=$("email").value.trim().toLowerCase();
+    if(now>=closeAt)return closed();
+    if(now<freezeAt) {
+      if(!/^[a-z0-9._+'-]+@(miners\.)?utep\.edu$/i.test(email)){info("Enter your UTEP email.");return;}
+      if(recovered && recovered.email!==email){info("Use the same UTEP email as the saved sitting.");return;}
+    } else if(!recovered){info("No saved sitting was found in this browser. Contact Debanik.");return;}
+    state=recovered||{email,startedAt:iso(now),answers:{},raw:{},calculator:"",scratchpad:""};
+    if(state.finalizedAt||now>=freezeAt)await freeze(freezeAt,"writing window ended");
+    else {if(!recovered)persist();render();}
+  }catch(e){info(e.name==="OperationError"?"The file could not be unlocked. Ask Debanik to re-enter the TA password.":
+    "Unable to open the sitting. Keep this file in the same browser and ask Debanik to check local storage. "+e.message);}
+  finally{busy=false;}
+}
+function tick() {
+  const now=clock();
+  if(now>=closeAt)return closed();
+  if(screen==="lobby" && ((now>=openAt && $("stage").textContent==="Setup check passed")||
+    (now>=freezeAt && $("stage").textContent==="Begin or resume your exam")))lobby();
+  if(screen!=="writing")return;
+  if(now>=freezeAt){void freeze(freezeAt,"writing window ended");return;}
+  const sec=Math.ceil((freezeAt-now)/1000);
+  $("timerBar").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")+" remaining · "+(saving?"Saving…":lastSave||"Saved on this laptop");
+}
+function download(e) {
+  if(clock()>=closeAt||screen!=="submission"||!finalFile){e.preventDefault();tick();return;}
+  $("receipt").textContent="Download requested. Check Downloads for FIN4311_final.json and give it to Debanik.";
+}
+async function backupInit() {
+  $("edition").textContent=localFile?"Plan C · Supervised browser backup":"Plan B · Safe Exam Browser backup";
+  if(clock()>=closeAt)return closed();
+  try{
+    packet=localFile?embedded:JSON.parse(decoder.decode(unpack(location.hash.slice(1))));
+    if(!packet.iv||!packet.data||(!localFile&&!packet.key))throw Error();
+    if(!crypto.subtle)throw Error();
+  }catch{$("stage").textContent="Exam launcher required";info("Open the exam file supplied by your TA.");return;}
+  if(!localFile&&!/\bSEB(?:\/| FIN4311)/i.test(navigator.userAgent)){
+    $("stage").textContent="Open the SEB file";info("Use Safe Exam Browser on the exam laptop.");return;
+  }
+  try{
+    const probe="fin4311-probe-"+crypto.randomUUID();
+    localStorage.setItem(probe,"1");localStorage.removeItem(probe);
+    if(!localFile)await openPacket();
+  }catch{$("stage").textContent="Setup check failed";info("Ask the TA to reopen the original file and check browser storage.");return;}
+  $("begin").onclick=begin;$("download").onclick=download;$("alternate").onclick=download;
+  $("finish").onclick=()=>{if(screen!=="writing")return;if(clock()>=freezeAt)return tick();
+    if(!$("ready").checked){lastSave="Check the box to finalize your answers.";tick();return;}
+    sheetCommitPending();saveState();const when=Math.min(clock(),freezeAt);void freeze(when,when===freezeAt?"writing window ended":"student finalized");};
+  $("fullscreen").onclick=()=>document.documentElement.requestFullscreen().catch(()=>{lastSave="Fullscreen unavailable";tick();});
+  $("writing").addEventListener("input",saveState);
+  for(const id of ["calcInput","calcScratch"])$(id).addEventListener("input",saveState);
+  $("sheetGrid").addEventListener("input",e=>{if(screen==="writing" && clock()<freezeAt && e.target.dataset.id){sheet[e.target.dataset.id]=e.target.value;saveState();}});
+  $("sheetFx").addEventListener("input",()=>{if(screen==="writing" && clock()<freezeAt){sheet[sheetSel]=$("sheetFx").value;saveState();}});
+  document.addEventListener("beforeinput",e=>{if(screen==="writing" && clock()>=freezeAt){e.preventDefault();tick();}},true);
+  window.addEventListener("beforeunload",e=>{if(saving){e.preventDefault();e.returnValue="";}});
+  window.addEventListener("focus",tick);window.addEventListener("pageshow",tick);
+  document.addEventListener("visibilitychange",tick);setInterval(tick,200);lobby();
+}
+
+function calcAppend(s) { const inp = document.getElementById("calcInput"); inp.value += s; inp.focus(); calcTryEval(); if(currentState && !currentState.finalizedAt){currentState.calculator=document.getElementById('calcInput').value;saveState(currentKey,currentState);} }
+function calcClear() { document.getElementById("calcInput").value = ""; document.getElementById("calcResult").textContent = "0"; if(currentState && !currentState.finalizedAt){currentState.calculator="";saveState(currentKey,currentState);} }
+function calcBackspace() { const inp = document.getElementById("calcInput"); inp.value = inp.value.slice(0, -1); calcTryEval(); if(currentState && !currentState.finalizedAt){currentState.calculator=document.getElementById('calcInput').value;saveState(currentKey,currentState);} }
+function calcEval() { calcTryEval(); if(currentState && !currentState.finalizedAt){currentState.calculator=document.getElementById('calcInput').value;saveState(currentKey,currentState);} }
+function calcTryEval() {
+  const expr=document.getElementById('calcInput').value.trim().replace(/,/g,'');
+  const out=document.getElementById('calcResult');
+  if(!expr){out.textContent='0';return;}
+  if(!/^[0-9+\-*/^%().eE\s]+$/.test(expr)){out.textContent='Use numbers and arithmetic operators only';return;}
+  try {const result=sheetEval(expr,new Set());out.textContent=typeof result==='number'&&Number.isFinite(result)?result.toLocaleString(undefined,{maximumFractionDigits:10}):'?';}
+  catch {out.textContent='Check the expression';}
+}
+(function initCalc() {
+  const inp = document.getElementById("calcInput");
+  inp.addEventListener("input", calcTryEval);
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); calcEval(); } });
+  const panel = document.getElementById("calcPanel"), header = document.getElementById("calcHeader");
+  let dragging = false, ox = 0, oy = 0;
+  header.addEventListener("mousedown", (e) => { dragging = true; const r = panel.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; });
+  document.addEventListener("mousemove", (e) => { if (!dragging) return; panel.style.left = (e.clientX - ox) + "px"; panel.style.top = (e.clientY - oy) + "px"; panel.style.right = "auto"; });
+  document.addEventListener("mouseup", () => { dragging = false; });
+})();
+
+// =================== SPREADSHEET ===================
+const SHEET_COLS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), SHEET_ROWS = 99;
+let sheet = {};          // raw contents by cell id, e.g. { B2: "=A2*3" }
+let sheetSel = "A1";
+let SHEET_HINT = "";
+
+function toggleSheet(force) {
+  const p = document.getElementById("sheetPanel");
+  const open = force === undefined ? !p.classList.contains("open") : force;
+  p.classList.toggle("open", open);
+  if (open) sheetCellInput(sheetSel).focus();
+}
+function sheetCellInput(id) { return document.getElementById("sc_" + id); }
+
+function sheetBuild() {
+  const g = document.getElementById("sheetGrid");
+  let html = "<tr><th class='rowh'></th>" + SHEET_COLS.map(c => `<th>${c}</th>`).join("") + "</tr>";
+  for (let r = 1; r <= SHEET_ROWS; r++) {
+    html += `<tr><th class="rowh">${r}</th>` + SHEET_COLS.map(c => `<td><input id="sc_${c}${r}" data-id="${c}${r}" autocomplete="off"></td>`).join("") + "</tr>";
+  }
+  g.innerHTML = html;
+  g.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("focus", () => {
+      sheetSel = inp.dataset.id; inp.value = sheet[sheetSel] || ""; inp.dataset.edit = ""; inp.select();   // typing replaces, as in Excel
+      sheetEnd = sheetSel; sheetShowBar(); sheetPaintSel();
+    });
+    inp.addEventListener("input", () => { document.getElementById("sheetFx").value = inp.value; sheetTip(inp); });
+    inp.addEventListener("keyup", () => sheetTip(inp));
+    inp.addEventListener("mouseup", () => { if (inp === document.activeElement) sheetTip(inp); });
+    inp.addEventListener("blur", () => { sheetTip(null); sheetCommit(inp.dataset.id, inp.value); });
+    inp.addEventListener("keydown", (e) => {
+      if (sheetKey(e, inp)) return;
+      if (e.key === "Enter") { e.preventDefault(); sheetMove(inp.dataset.id, 0, e.shiftKey ? -1 : 1); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); sheetMove(inp.dataset.id, 0, 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); sheetMove(inp.dataset.id, 0, -1); }
+      else if (e.key === "Escape") { inp.value = sheet[inp.dataset.id] || ""; inp.blur(); }
+    });
+  });
+  g.addEventListener("mousedown", (e) => {
+    const inp = e.target.closest ? e.target.closest("input") : null;
+    if (!inp || !inp.dataset.id) return;
+    const a = document.activeElement;
+    const editor = a && (a.id === "sheetFx" || (a.dataset && a.dataset.id)) ? a : null;
+    if (editor && inp !== editor && sheetPointable(editor)) {          // typing a formula: insert this cell's reference
+      e.preventDefault();
+      sheetPoint = { el: editor, start: editor.selectionStart, len: editor.selectionEnd - editor.selectionStart, anchor: inp.dataset.id };
+      sheetPointTo(inp.dataset.id);
+      return;
+    }
+    if (e.shiftKey && a && a.dataset && a.dataset.id) { e.preventDefault(); sheetEnd = inp.dataset.id; sheetPaintSel(); return; }
+    sheetDragFrom = inp.dataset.id;
+    if (inp === a) {
+      sheetEnd = sheetSel; sheetPaintSel();
+      if (!sheetEditing(inp)) { e.preventDefault(); inp.select(); }   // clicking the active cell again keeps it ready for typing
+    } else { e.preventDefault(); inp.focus(); }
+  });
+  g.addEventListener("dblclick", (e) => {     // double-click edits: cursor at the end, as Excel does
+    const inp = e.target.closest ? e.target.closest("input") : null;
+    if (inp && inp === document.activeElement) { inp.dataset.edit = "1"; const n = inp.value.length; inp.setSelectionRange(n, n); }
+  });
+  g.addEventListener("mouseover", (e) => {
+    const inp = e.target.closest ? e.target.closest("input") : null;
+    if (sheetPoint) {
+      if (!(e.buttons & 1)) { sheetPoint = null; return; }
+      if (inp && inp.dataset.id) sheetPointTo(inp.dataset.id);
+      return;
+    }
+    if (!sheetDragFrom) return;
+    if (!(e.buttons & 1)) { sheetDragFrom = null; return; }
+    if (inp && inp.dataset.id && inp.dataset.id !== sheetEnd) { sheetEnd = inp.dataset.id; sheetPaintSel(); }
+  });
+  g.addEventListener("dragstart", (e) => e.preventDefault());   // never drag a cell's text into another cell
+  document.addEventListener("mouseup", () => { sheetDragFrom = null; sheetPoint = null; });
+  const fx = document.getElementById("sheetFx");
+  let fxTarget = null;
+  fx.addEventListener("focus", () => { fxTarget = sheetSel; });
+  fx.addEventListener("blur", () => {          // an edit made in the formula bar is kept when the student clicks elsewhere
+    sheetTip(null);
+    if (fxTarget && fx.value.trim() !== (sheet[fxTarget] || "")) sheetCommit(fxTarget, fx.value);
+  });
+  fx.addEventListener("input", () => { const c = sheetCellInput(sheetSel); if (c) c.value = fx.value; sheetTip(fx); });
+  fx.addEventListener("keyup", () => sheetTip(fx));
+  fx.addEventListener("mouseup", () => sheetTip(fx));
+  fx.addEventListener("keydown", (e) => {
+    const k = (e.key || "").toLowerCase();
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey && (k === "d" || k === "r")) { e.preventDefault(); sheetFill(k === "d" ? "down" : "right"); return; }
+    if (e.key === "Enter") { e.preventDefault(); sheetCommit(sheetSel, fx.value); sheetMove(sheetSel, 0, 1); }
+  });
+}
+function sheetShowBar() {
+  document.getElementById("sheetRef").textContent = sheetSel;
+  document.getElementById("sheetFx").value = sheet[sheetSel] || "";
+}
+function sheetMove(id, dc, dr) {
+  const c = SHEET_COLS.indexOf(id[0]), r = parseInt(id.slice(1), 10);
+  const nc = Math.min(Math.max(c + dc, 0), SHEET_COLS.length - 1);
+  const nr = Math.min(Math.max(r + dr, 1), SHEET_ROWS);
+  sheetCellInput(SHEET_COLS[nc] + nr).focus();
+}
+// =================== SELECTION AND FILL ===================
+// As in Excel: drag, Shift+click or Shift+arrows select a range; Ctrl+D fills down, Ctrl+R fills right,
+// the Fill buttons fill in any direction; Ctrl+Enter puts one entry in every selected cell.
+// "$" locks the column or row of a reference ($B$1, $B1, B$1). While typing a formula, clicking or dragging
+// over cells inserts their reference.
+let sheetEnd = "A1";          // far corner of the selection; the active cell (sheetSel) is the other corner
+let sheetDragFrom = null;     // set while the mouse is selecting
+let sheetPoint = null;        // set while a clicked or dragged reference is being inserted into a formula
+let sheetUndo = null;         // earlier contents of the cells changed by the last fill or range clear
+let sheetPainted = [];
+
+function sheetCR(id) { return [SHEET_COLS.indexOf(id[0]), parseInt(id.slice(1), 10)]; }
+function sheetRect() {
+  const [c1, r1] = sheetCR(sheetSel), [c2, r2] = sheetCR(sheetEnd);
+  return { c1: Math.min(c1, c2), c2: Math.max(c1, c2), r1: Math.min(r1, r2), r2: Math.max(r1, r2) };
+}
+function sheetPaintSel() {
+  for (const id of sheetPainted) { const i = sheetCellInput(id); if (i) i.classList.remove("sel"); }
+  sheetPainted = [];
+  const ref = document.getElementById("sheetRef");
+  if (sheetEnd === sheetSel) { ref.textContent = sheetSel; return; }
+  const R = sheetRect();
+  for (let r = R.r1; r <= R.r2; r++) for (let c = R.c1; c <= R.c2; c++) {
+    const id = SHEET_COLS[c] + r;
+    sheetCellInput(id).classList.add("sel");
+    sheetPainted.push(id);
+  }
+  ref.textContent = SHEET_COLS[R.c1] + R.r1 + ":" + SHEET_COLS[R.c2] + R.r2;
+}
+// a cell is being edited once its text differs from what is stored, or after F2 / double-click
+function sheetEditing(inp) { return inp.value !== (sheet[inp.dataset.id] || "") || inp.dataset.edit === "1"; }
+// Move a formula by (dc, dr): every reference shifts unless "$" locks it; text inside quotes is left alone.
+function sheetShift(raw, dc, dr) {
+  if (!raw || raw[0] !== "=") return raw;
+  return "=" + raw.slice(1).split(/("(?:[^"]|"")*")/).map((part, i) => i % 2 ? part :
+    part.replace(/(^|[^A-Za-z0-9_.$])(\$?)([A-Za-z])(\$?)(\d{1,2})(?![A-Za-z0-9_.(])/g, (m, pre, ca, col, ra, row) => {
+      let c = SHEET_COLS.indexOf(col.toUpperCase()), r = parseInt(row, 10);
+      if (!ca) c += dc;
+      if (!ra) r += dr;
+      if (c < 0 || c >= SHEET_COLS.length || r < 1 || r > SHEET_ROWS) return pre + "#REF!";
+      return pre + ca + SHEET_COLS[c] + ra + r;
+    })).join("");
+}
+// after a fill, undo or clear, the active cell is ready for typing again: the next key replaces it
+function sheetReady() {
+  const a = document.activeElement;
+  if (a && a.dataset && a.dataset.id) { a.value = sheet[a.dataset.id] || ""; a.dataset.edit = ""; a.select(); }
+  sheetShowBar();
+  sheetPaintSel();
+}
+function sheetApply(changes) {
+  const ids = Object.keys(changes);
+  if (!ids.length) return;
+  const before = {};
+  for (const id of ids) before[id] = sheet[id];
+  for (const id of ids) { if (changes[id] === undefined) delete sheet[id]; else sheet[id] = changes[id]; }
+  sheetUndo = before;
+  sheetRender();
+  sheetSave();
+  sheetReady();
+}
+// commit whatever is being typed (in the active cell or the formula bar) before acting on the sheet
+function sheetCommitPending() {
+  const a = document.activeElement, fx = document.getElementById("sheetFx");
+  if (a === fx) { if (fx.value.trim() !== (sheet[sheetSel] || "")) sheetCommit(sheetSel, fx.value); }
+  else if (a && a.dataset && a.dataset.id && a.value !== (sheet[a.dataset.id] || "")) sheetCommit(a.dataset.id, a.value);
+}
+function sheetFill(dir) {
+  sheetCommitPending();
+  const R = sheetRect(), changes = {};
+  if (dir === "down" || dir === "up") {
+    const src = R.r1 === R.r2 ? (dir === "down" ? R.r1 - 1 : R.r1 + 1) : (dir === "down" ? R.r1 : R.r2);
+    if (src < 1 || src > SHEET_ROWS) return;
+    for (let c = R.c1; c <= R.c2; c++) {
+      const raw = sheet[SHEET_COLS[c] + src];
+      for (let r = R.r1; r <= R.r2; r++) if (r !== src) changes[SHEET_COLS[c] + r] = raw === undefined ? undefined : sheetShift(raw, 0, r - src);
+    }
+  } else {
+    const src = R.c1 === R.c2 ? (dir === "right" ? R.c1 - 1 : R.c1 + 1) : (dir === "right" ? R.c1 : R.c2);
+    if (src < 0 || src >= SHEET_COLS.length) return;
+    for (let r = R.r1; r <= R.r2; r++) {
+      const raw = sheet[SHEET_COLS[src] + r];
+      for (let c = R.c1; c <= R.c2; c++) if (c !== src) changes[SHEET_COLS[c] + r] = raw === undefined ? undefined : sheetShift(raw, c - src, 0);
+    }
+  }
+  sheetApply(changes);
+}
+// Ctrl+Enter: the active cell's entry goes into every selected cell, adjusted like a fill
+function sheetFillSelection() {
+  sheetCommitPending();
+  const raw = sheet[sheetSel], R = sheetRect(), [ac, ar] = sheetCR(sheetSel), changes = {};
+  for (let r = R.r1; r <= R.r2; r++) for (let c = R.c1; c <= R.c2; c++) {
+    const id = SHEET_COLS[c] + r;
+    if (id !== sheetSel) changes[id] = raw === undefined ? undefined : sheetShift(raw, c - ac, r - ar);
+  }
+  sheetApply(changes);
+}
+function sheetClearRange() {
+  const R = sheetRect(), changes = {};
+  for (let r = R.r1; r <= R.r2; r++) for (let c = R.c1; c <= R.c2; c++) changes[SHEET_COLS[c] + r] = undefined;
+  sheetApply(changes);
+}
+function sheetUndoLast() {
+  if (!sheetUndo) return;
+  const before = sheetUndo;
+  sheetUndo = null;
+  for (const id of Object.keys(before)) { if (before[id] === undefined) delete sheet[id]; else sheet[id] = before[id]; }
+  sheetRender();
+  sheetSave();
+  sheetReady();
+}
+// point mode: is the caret in a formula right after an operator, "(" or ","?
+function sheetPointable(el) {
+  const v = el.value, s = el.selectionStart;
+  return v[0] === "=" && s !== null && /[=+\-*/^(,:<>&]\s*$/.test(v.slice(0, s));
+}
+function sheetPointTo(id) {
+  const P = sheetPoint, el = P.el;
+  let ref = id;
+  if (id !== P.anchor) {
+    const [c1, r1] = sheetCR(P.anchor), [c2, r2] = sheetCR(id);
+    ref = SHEET_COLS[Math.min(c1, c2)] + Math.min(r1, r2) + ":" + SHEET_COLS[Math.max(c1, c2)] + Math.max(r1, r2);
+  }
+  el.value = el.value.slice(0, P.start) + ref + el.value.slice(P.start + P.len);
+  P.len = ref.length;
+  el.setSelectionRange(P.start + P.len, P.start + P.len);
+  if (el.id === "sheetFx") { const c = sheetCellInput(sheetSel); if (c) c.value = el.value; }
+  else document.getElementById("sheetFx").value = el.value;
+  sheetTip(el);
+}
+// Keys handled inside a cell; returns true when the key was used here.
+function sheetKey(e, inp) {
+  const k = (e.key || "").toLowerCase(), editing = sheetEditing(inp);
+  const ctrlOnly = e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey;
+  if (ctrlOnly && (k === "d" || k === "r")) { e.preventDefault(); sheetFill(k === "d" ? "down" : "right"); return true; }
+  if (ctrlOnly && k === "z" && !editing) { e.preventDefault(); sheetUndoLast(); return true; }   // never the browser's own undo
+  if (ctrlOnly && k === "enter") { e.preventDefault(); sheetFillSelection(); inp.select(); return true; }
+  if (k === "f2" && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) {
+    e.preventDefault(); inp.dataset.edit = "1"; const n = inp.value.length; inp.setSelectionRange(n, n); return true;
+  }
+  if (e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    const d = { arrowdown: [0, 1], arrowup: [0, -1], arrowright: [1, 0], arrowleft: [-1, 0] }[k];
+    if (d && (d[0] === 0 || !editing)) {
+      e.preventDefault();
+      const [c, r] = sheetCR(sheetEnd);
+      sheetEnd = SHEET_COLS[Math.min(Math.max(c + d[0], 0), SHEET_COLS.length - 1)] + Math.min(Math.max(r + d[1], 1), SHEET_ROWS);
+      sheetPaintSel();
+      return true;
+    }
+  }
+  if (k === "delete" && !editing && sheetEnd !== sheetSel) { e.preventDefault(); sheetClearRange(); return true; }
+  return false;
+}
+// argument tips, as Excel shows them: =PV( shows PV(rate, nper, pmt, [fv], [type]) with the current argument in bold
+const SHEET_SIG = { NPV:["rate","value1","[value2]"], IRR:["values","[guess]"],
+  SUM: ["number1", "[number2]", "..."], AVERAGE: ["number1", "[number2]", "..."],
+  MIN: ["number1", "[number2]", "..."], MAX: ["number1", "[number2]", "..."],
+  SUMPRODUCT: ["array1", "[array2]", "..."], ROUND: ["number", "num_digits"], ROUNDUP: ["number", "num_digits"],
+  INT: ["number"], ABS: ["number"], EXP: ["number"], IF: ["logical_test", "[value_if_true]", "[value_if_false]"],
+  PMT: ["rate", "nper", "pv", "[fv]", "[type]"], RATE: ["nper", "pmt", "pv", "[fv]", "[type]", "[guess]"],
+  NPER: ["rate", "pmt", "pv", "[fv]", "[type]"], PV: ["rate", "nper", "pmt", "[fv]", "[type]"],
+  FV: ["rate", "nper", "pmt", "[pv]", "[type]"],
+};
+function sheetTip(el) {
+  const tip = document.getElementById("sheetTip");
+  tip.textContent = "";
+  tip.classList.remove("show");
+  if (!el || el.value[0] !== "=" || el.selectionStart === null) return;
+  const s = el.value.slice(1, el.selectionStart).replace(/"(?:[^"]|"")*"?/g, '""');
+  const stack = [];
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "(") { const m = /([A-Za-z][A-Za-z0-9.]*)$/.exec(s.slice(0, i)); stack.push({ name: m ? m[1].toUpperCase() : null, arg: 0 }); }
+    else if (ch === ")") stack.pop();
+    else if (ch === "," && stack.length) stack[stack.length - 1].arg++;
+  }
+  for (let j = stack.length - 1; j >= 0; j--) {
+    const f = stack[j];
+    if (f.name && SHEET_SIG[f.name]) { sheetTipShow([[f.name, f.arg]]); return; }
+    if (f.name) return;
+  }
+  const m = /(^|[^A-Za-z0-9.$])([A-Za-z]+)$/.exec(s);          // a function name being typed
+  if (m) {
+    const pre = m[2].toUpperCase(), names = Object.keys(SHEET_SIG).filter(n => n.startsWith(pre));
+    if (names.length) sheetTipShow(names.map(n => [n, -1]));
+  }
+}
+function sheetTipShow(items) {
+  const tip = document.getElementById("sheetTip");
+  items.forEach(([name, arg], k) => {
+    if (k) tip.appendChild(document.createTextNode("    "));
+    const sig = SHEET_SIG[name];
+    let hi = arg;
+    if (hi >= 0 && (hi >= sig.length || sig[hi] === "...")) hi = sig.indexOf("...") > 0 ? sig.indexOf("...") - 1 : sig.length - 1;
+    tip.appendChild(document.createTextNode(name + "("));
+    sig.forEach((a, i) => {
+      if (i) tip.appendChild(document.createTextNode(", "));
+      if (i === hi) { const b = document.createElement("b"); b.textContent = a; tip.appendChild(b); }
+      else tip.appendChild(document.createTextNode(a));
+    });
+    tip.appendChild(document.createTextNode(")"));
+    if (hi >= 0 && sig[hi] === "[type]") tip.appendChild(document.createTextNode("   type: 0 = end of period, 1 = beginning"));
+  });
+  tip.classList.add("show");
+}
+function sheetCommit(id, raw) {
+  raw = (raw || "").trim();
+  if (raw !== (sheet[id] || "")) sheetUndo = null;      // a typed change ends the chance to undo the last fill
+  if (raw) sheet[id] = raw; else delete sheet[id];
+  sheetRender();
+  sheetSave();
+}
+let sheetClearArmed = 0;
+function sheetClear() {
+  const now = Date.now();
+  const hint = document.getElementById("sheetHint");
+  if (now - sheetClearArmed > 4000) {
+    sheetClearArmed = now;
+    hint.textContent = "Click \"Clear all\" again within 4 seconds to erase the whole sheet.";
+    setTimeout(() => { hint.innerHTML = SHEET_HINT; }, 4000);
+    return;
+  }
+  sheetClearArmed = 0;
+  sheet = {}; sheetUndo = null; sheetRender(); sheetSave(); sheetShowBar(); sheetPaintSel();
+  hint.innerHTML = SHEET_HINT;
+}
+
+// ---- formula engine: a small Excel-style parser and evaluator (no eval, no Function)
+// Precedence follows Excel: negation > % > ^ (left to right) > * / > + - > & > comparisons.
+// A blank cell is null: 0 in arithmetic, "" in text, and skipped by SUM/AVERAGE/MIN/MAX.
+function sheetParseNumber(s) {
+  let t = s.replace(/[$,\s]/g, "");
+  let neg = false, pct = false;
+  if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+  if (t.endsWith("%")) { pct = true; t = t.slice(0, -1); }
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return null;
+  let n = parseFloat(t);
+  if (pct) n /= 100;
+  return neg ? -n : n;
+}
+let sheetMemo = null;   // per-render cache, so a long column of formulas is evaluated once
+function sheetValue(id, seen) {
+  const raw = sheet[id];
+  if (raw === undefined || raw === "") return null;
+  if (raw[0] !== "=") {
+    const u = raw.trim().toUpperCase();
+    if (u === "TRUE" || u === "FALSE") return u === "TRUE";
+    const n = sheetParseNumber(raw);
+    return n === null ? raw : n;
+  }
+  if (sheetMemo && sheetMemo.has(id)) { const m = sheetMemo.get(id); if (m.err) throw m.err; return m.v; }
+  if (seen.has(id)) throw new Error("#CYCLE");
+  seen.add(id);
+  let v, err = null;
+  try { v = sheetEval(raw.slice(1), seen); } catch (e) { err = e; }
+  seen.delete(id);
+  if (sheetMemo && !(err && err.message === "#CYCLE")) sheetMemo.set(id, err ? { err } : { v });
+  if (err) throw err;
+  return v;
+}
+function sheetErr(code) { return new Error(code); }
+function sheetRefId(s) {
+  const m = /^\$?([A-Z]{1,3})\$?(\d+)$/.exec(s);
+  if (!m) return null;
+  const c = SHEET_COLS.indexOf(m[1]), r = parseInt(m[2], 10);
+  return (c < 0 || r < 1 || r > SHEET_ROWS) ? "#REF" : SHEET_COLS[c] + r;
+}
+function sheetTokens(src) {
+  const toks = [];
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i], rest = src.slice(i);
+    if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") { i++; continue; }
+    if (ch === '"') {
+      let j = i + 1, s = "";
+      for (;;) {
+        if (j >= src.length) throw sheetErr("#ERROR");
+        if (src[j] === '"') { if (src[j + 1] === '"') { s += '"'; j += 2; continue; } break; }
+        s += src[j++];
+      }
+      toks.push({ t: "str", v: s }); i = j + 1; continue;
+    }
+    let m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(rest);
+    if (m) { toks.push({ t: "num", v: parseFloat(m[0]) }); i += m[0].length; continue; }
+    m = /^#REF!?/i.exec(rest);
+    if (m) { toks.push({ t: "err", v: "#REF" }); i += m[0].length; continue; }
+    m = /^[$A-Za-z][$A-Za-z0-9.]*/.exec(rest);
+    if (m) { toks.push({ t: "id", v: m[0].toUpperCase() }); i += m[0].length; continue; }
+    const two = src.substr(i, 2);
+    if (two === "<=" || two === ">=" || two === "<>") { toks.push({ t: "op", v: two }); i += 2; continue; }
+    if ("+-*/^%&=<>(),:".indexOf(ch) >= 0) { toks.push({ t: "op", v: ch }); i++; continue; }
+    throw sheetErr("#NAME");
+  }
+  return toks;
+}
+function sheetParse(src) {
+  const toks = sheetTokens(src.replace(/−/g, "-"));
+  let p = 0;
+  const isOp = (v) => p < toks.length && toks[p].t === "op" && toks[p].v === v;
+  const fail = () => { throw sheetErr("#ERROR"); };
+  const CMP = ["=", "<>", "<", ">", "<=", ">="];
+  function cmp() { let l = cat(); while (p < toks.length && toks[p].t === "op" && CMP.indexOf(toks[p].v) >= 0) { const op = toks[p++].v; l = { k: "bin", op, l, r: cat() }; } return l; }
+  function cat() { let l = add(); while (isOp("&")) { p++; l = { k: "bin", op: "&", l, r: add() }; } return l; }
+  function add() { let l = mul(); while (isOp("+") || isOp("-")) { const op = toks[p++].v; l = { k: "bin", op, l, r: mul() }; } return l; }
+  function mul() { let l = pow(); while (isOp("*") || isOp("/")) { const op = toks[p++].v; l = { k: "bin", op, l, r: pow() }; } return l; }
+  function pow() { let l = una(); while (isOp("^")) { p++; l = { k: "bin", op: "^", l, r: una() }; } return l; }
+  function una() { if (isOp("-") || isOp("+")) { const op = toks[p++].v; return { k: "un", op, x: una() }; } return pct(); }
+  function pct() { let x = prim(); while (isOp("%")) { p++; x = { k: "pct", x }; } return x; }
+  function prim() {
+    const tk = toks[p++];
+    if (!tk) fail();
+    if (tk.t === "num" || tk.t === "str") return { k: "lit", v: tk.v };
+    if (tk.t === "err") { if (isOp(":")) p += 2; return { k: "err", v: tk.v }; }   // #REF! as either end of a range
+    if (tk.t === "op" && tk.v === "(") { const x = cmp(); if (!isOp(")")) fail(); p++; return x; }
+    if (tk.t !== "id") fail();
+    if (isOp("(")) {
+      p++;
+      const args = [];   // an empty argument, as in PMT(r,n,pv,,1), takes the function's default
+      if (!isOp(")")) for (;;) { args.push(isOp(",") || isOp(")") ? { k: "missing" } : cmp()); if (isOp(",")) { p++; continue; } break; }
+      if (!isOp(")")) fail();
+      p++;
+      if (!Object.prototype.hasOwnProperty.call(SHEET_FN, tk.v)) throw sheetErr("#NAME");
+      return { k: "fn", name: tk.v, args };
+    }
+    if (tk.v === "TRUE" || tk.v === "FALSE") return { k: "lit", v: tk.v === "TRUE" };
+    const a = sheetRefId(tk.v);
+    if (!a) throw sheetErr("#NAME");
+    if (isOp(":")) {
+      p++;
+      const t2 = toks[p++];
+      if (t2 && t2.t === "err") return { k: "err", v: "#REF" };
+      const b = t2 && t2.t === "id" ? sheetRefId(t2.v) : null;
+      if (!b) fail();
+      if (a === "#REF" || b === "#REF") return { k: "err", v: "#REF" };
+      return { k: "range", a, b };
+    }
+    return a === "#REF" ? { k: "err", v: "#REF" } : { k: "ref", id: a };
+  }
+  const ast = cmp();
+  if (p !== toks.length) fail();
+  return ast;
+}
+function sheetFinite(x) { if (!isFinite(x)) throw sheetErr("#NUM"); return x; }
+function sheetScalar(v) { if (Array.isArray(v)) throw sheetErr("#VALUE"); return v; }
+function sheetToNum(v) {
+  v = sheetScalar(v);
+  if (v === null || v === undefined) return 0;
+  if (typeof v === "number") return v;
+  if (typeof v === "boolean") return v ? 1 : 0;
+  const n = sheetParseNumber(String(v));
+  if (n === null) throw sheetErr("#VALUE");
+  return n;
+}
+function sheetToText(v) {
+  v = sheetScalar(v);
+  if (v === null || v === undefined) return "";
+  if (typeof v === "boolean") return v ? "TRUE" : "FALSE";
+  if (typeof v === "number") return String(Number(v.toPrecision(15)));
+  return v;
+}
+function sheetCompare(a, b, op) {
+  a = sheetScalar(a); b = sheetScalar(b);
+  const blankAs = (other) => typeof other === "string" ? "" : typeof other === "boolean" ? false : 0;
+  if (a === null || a === undefined) a = blankAs(b === null || b === undefined ? 0 : b);
+  if (b === null || b === undefined) b = blankAs(a);
+  const rank = (v) => typeof v === "number" ? 0 : typeof v === "string" ? 1 : 2;
+  let c;
+  if (rank(a) !== rank(b)) c = rank(a) - rank(b);
+  else if (typeof a === "string") { const x = a.toUpperCase(), y = b.toUpperCase(); c = x < y ? -1 : x > y ? 1 : 0; }
+  else { const x = Number(Number(a).toPrecision(15)), y = Number(Number(b).toPrecision(15)); c = x < y ? -1 : x > y ? 1 : 0; }
+  return op === "=" ? c === 0 : op === "<>" ? c !== 0 : op === "<" ? c < 0 : op === ">" ? c > 0 : op === "<=" ? c <= 0 : c >= 0;
+}
+function sheetShaped(arr, rows, cols) { arr.rows = rows; arr.cols = cols; return arr; }
+function sheetRangeValues(a, b, seen) {
+  const c1 = SHEET_COLS.indexOf(a[0]), r1 = parseInt(a.slice(1), 10), c2 = SHEET_COLS.indexOf(b[0]), r2 = parseInt(b.slice(1), 10);
+  const out = [];
+  for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++)
+    for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) out.push(sheetValue(SHEET_COLS[c] + r, seen));
+  return sheetShaped(out, Math.abs(r2 - r1) + 1, Math.abs(c2 - c1) + 1);
+}
+// Excel array arithmetic: an operator applied to a range works cell by cell (e.g. SUMPRODUCT(A1:A3*B1:B3))
+function sheetMap(a, b, f) {
+  const A = Array.isArray(a), B = Array.isArray(b);
+  if (!A && !B) return f(a, b);
+  const s = A ? a : b;
+  if (A && B && (a.rows !== b.rows || a.cols !== b.cols)) throw sheetErr("#VALUE");
+  const out = [];
+  for (let i = 0; i < s.length; i++) out.push(f(A ? a[i] : a, B ? b[i] : b));
+  return sheetShaped(out, s.rows, s.cols);
+}
+function sheetBin(op, a, b) {
+  switch (op) {
+    case "+": return sheetFinite(sheetToNum(a) + sheetToNum(b));
+    case "-": return sheetFinite(sheetToNum(a) - sheetToNum(b));
+    case "*": return sheetFinite(sheetToNum(a) * sheetToNum(b));
+    case "/": { const x = sheetToNum(a), d = sheetToNum(b); if (d === 0) throw sheetErr("#DIV/0"); return sheetFinite(x / d); }
+    case "^": { const x = sheetToNum(a), y = sheetToNum(b); if (x === 0 && y <= 0) throw sheetErr(y === 0 ? "#NUM" : "#DIV/0"); return sheetFinite(Math.pow(x, y)); }
+    case "&": return sheetToText(a) + sheetToText(b);
+    default: return sheetCompare(a, b, op);
+  }
+}
+function sheetEvalNode(n, seen) {
+  switch (n.k) {
+    case "lit": return n.v;
+    case "missing": return undefined;
+    case "err": throw sheetErr(n.v);
+    case "ref": return sheetValue(n.id, seen);
+    case "range": return sheetRangeValues(n.a, n.b, seen);
+    case "un": return sheetMap(sheetEvalNode(n.x, seen), null, (x) => n.op === "-" ? sheetFinite(-sheetToNum(x)) : x);
+    case "pct": return sheetMap(sheetEvalNode(n.x, seen), null, (x) => sheetToNum(x) / 100);
+    case "fn": return sheetCall(n, seen);
+    case "bin": return sheetMap(sheetEvalNode(n.l, seen), sheetEvalNode(n.r, seen), (a, b) => sheetBin(n.op, a, b));
+  }
+  throw sheetErr("#ERROR");
+}
+const SHEET_AGG = { SUM: 1, AVERAGE: 1, MIN: 1, MAX: 1, SUMPRODUCT: 1 };
+function sheetCall(n, seen) {
+  if (n.name === "IF") {   // only the chosen branch is evaluated, as in Excel
+    if (n.args.length < 2 || n.args.length > 3) throw sheetErr("#ERROR");
+    let c = sheetScalar(sheetEvalNode(n.args[0], seen));
+    if (typeof c === "string") { const u = c.toUpperCase(); if (u !== "TRUE" && u !== "FALSE") throw sheetErr("#VALUE"); c = u === "TRUE"; }
+    if (typeof c === "number" ? c !== 0 : c) return sheetEvalNode(n.args[1], seen);
+    return n.args.length === 3 ? sheetEvalNode(n.args[2], seen) : false;
+  }
+  // in SUM, AVERAGE, MIN, MAX and SUMPRODUCT a cell reference behaves like a one-cell range (blanks, text, TRUE skipped)
+  const args = n.args.map((a,i) => {
+    const v = sheetEvalNode(a, seen);
+    return (SHEET_AGG[n.name] || (n.name==="NPV" && i>0) || (n.name==="IRR" && i===0)) && a.k === "ref" ? sheetShaped([v], 1, 1) : v;
+  });
+  const v = SHEET_FN[n.name](args);
+  return typeof v === "number" ? sheetFinite(v) : v;
+}
+// numbers from arguments: inside ranges, text, TRUE/FALSE and blanks are skipped (as in Excel)
+function sheetNums(args) {
+  const out = [];
+  for (const x of args) {
+    if (Array.isArray(x)) { for (const y of x) if (typeof y === "number") out.push(y); }
+    else out.push(sheetToNum(x));
+  }
+  return out;
+}
+function sheetArg(a, i) { if (i >= a.length) throw sheetErr("#ERROR"); return sheetToNum(a[i]); }
+function sheetOpt(a, i, d) { return a[i] === undefined ? d : sheetToNum(a[i]); }
+function sheetRound(x, d, up) {
+  d = Math.trunc(d);
+  const f = Math.pow(10, d), s = x < 0 ? -1 : 1;
+  const y = Number((Math.abs(x) * f).toPrecision(15));
+  return s * (up ? Math.ceil(y) : Math.round(y)) / f;
+}
+// RATE: Newton's method from the guess, then a bracketed bisection if Newton does not settle
+function sheetSolve(f, guess, scale) {
+  let x = guess;
+  for (let i = 0; i < 100 && isFinite(x) && x > -1; i++) {
+    const y = f(x), h = 1e-6 * Math.max(1e-4, Math.abs(x)), d = (f(x + h) - f(x - h)) / (2 * h);
+    if (!isFinite(y) || !isFinite(d) || d === 0) break;
+    const nx = x - y / d;
+    if (Math.abs(nx - x) < 1e-13 * Math.max(1, Math.abs(x)) && Math.abs(f(nx)) <= 1e-7 * scale) return nx;
+    x = nx;
+  }
+  const grid = [-0.99, -0.9, -0.5, -0.2, -0.1, -0.05, -0.01, 0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
+  for (let k = 0; k + 1 < grid.length; k++) {
+    let lo = grid[k], hi = grid[k + 1], flo = f(lo);
+    const fhi = f(hi);
+    if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) continue;
+    for (let i = 0; i < 200; i++) {
+      const mid = (lo + hi) / 2, fm = f(mid);
+      if (fm === 0 || hi - lo < 1e-15) return mid;
+      if (flo * fm < 0) { hi = mid; } else { lo = mid; flo = fm; }
+    }
+    return (lo + hi) / 2;
+  }
+  throw sheetErr("#NUM");
+}
+// End-of-period NPV, and equal-interval IRR including period zero.
+function examCashFlows(args) {
+  const values=[];
+  for(const arg of args) {
+    if(Array.isArray(arg)){for(const value of arg)if(typeof value==='number')values.push(value);}
+    else if(typeof arg==='number')values.push(arg);
+  }
+  return values;
+}
+function examIRR(args) {
+  if(args.length<1||args.length>2)throw sheetErr("#ERROR");
+  const flows=examCashFlows([args[0]]);
+  const guess=sheetOpt(args,1,0.1);
+  if(guess<=-1||!flows.some(v=>v>0)||!flows.some(v=>v<0))throw sheetErr("#NUM");
+  const scale=Math.max(...flows.map(Math.abs));
+  const cf=flows.map(v=>v/scale);
+  // Work in log(1 + r). Scale the polynomial for negative yields to avoid overflow.
+  function value(x){
+    let sum=0, deriv=0, norm=0;
+    const offset=x<0?cf.length-1:0;
+    for(let i=0;i<cf.length;i++){const exponent=offset-i,term=cf[i]*Math.exp(exponent*x);sum+=term;deriv+=exponent*term;norm+=Math.abs(term);}
+    return {sum,deriv,norm};
+  }
+  const start=Math.log1p(guess);
+  let x=start;
+  for(let i=0;i<100;i++){
+    const {sum,deriv,norm}=value(x);
+    if(norm&&Math.abs(sum)<=1e-13*norm)return Math.expm1(x);
+    if(!deriv)break;
+    const step=sum/deriv;
+    if(!Number.isFinite(step)||Math.abs(step)>3)break;
+    x-=step;
+    if(x < -32 || x > 32)break;
+  }
+  // Use the bracket nearest the supplied guess when Newton does not settle.
+  let brackets=[], prev=-32, a=value(prev).sum;
+  for(let next=-31.875;next<=32;next+=.125){
+    const b=value(next).sum;
+    if(b===0&&value(next).norm>0)return Math.expm1(next);
+    if(a*b<0)brackets.push([prev,next]);
+    prev=next;a=b;
+  }
+  if(!brackets.length)throw sheetErr("#NUM");
+  brackets.sort((a,b)=>Math.abs((a[0]+a[1])/2-start)-Math.abs((b[0]+b[1])/2-start));
+  let [lo,hi]=brackets[0];
+  for(let i=0;i<100;i++){const m=(lo+hi)/2,v=value(m).sum;if(v===0)return Math.expm1(m);if(Math.sign(v)===Math.sign(value(lo).sum))lo=m;else hi=m;}
+  return Math.expm1((lo+hi)/2);
+}
+
+const SHEET_FN = {
+  NPV: (args) => {
+    if(args.length<2)throw sheetErr("#ERROR");
+    const rate=sheetArg(args,0),cf=examCashFlows(args.slice(1));
+    if(rate===-1)throw sheetErr("#DIV/0");
+    return cf.reduce((total,cash,i)=>total+cash/(1+rate)**(i+1),0);
+  },
+  IRR: examIRR,
+  SUM: (a) => sheetNums(a).reduce((s, x) => s + x, 0),
+  AVERAGE: (a) => { const v = sheetNums(a); if (!v.length) throw sheetErr("#DIV/0"); return v.reduce((s, x) => s + x, 0) / v.length; },
+  MIN: (a) => { const v = sheetNums(a); return v.length ? Math.min(...v) : 0; },
+  MAX: (a) => { const v = sheetNums(a); return v.length ? Math.max(...v) : 0; },
+  ROUND: (a) => sheetRound(sheetArg(a, 0), sheetOpt(a, 1, 0), false),
+  ROUNDUP: (a) => sheetRound(sheetArg(a, 0), sheetOpt(a, 1, 0), true),
+  INT: (a) => Math.floor(sheetArg(a, 0)),
+  ABS: (a) => Math.abs(sheetArg(a, 0)),
+  EXP: (a) => Math.exp(sheetArg(a, 0)),
+  IF: null,   // evaluated lazily in sheetCall
+  SUMPRODUCT: (a) => {
+    if (!a.length) throw sheetErr("#ERROR");
+    const arrs = a.map(x => Array.isArray(x) ? x : sheetShaped([sheetToNum(x)], 1, 1));
+    const s0 = arrs[0];
+    if (arrs.some(x => x.rows !== s0.rows || x.cols !== s0.cols)) throw sheetErr("#VALUE");
+    let s = 0;
+    for (let i = 0; i < s0.length; i++) { let p = 1; for (const x of arrs) p *= typeof x[i] === "number" ? x[i] : 0; s += p; }
+    return s;
+  },
+  PMT: (a) => {
+    const r = sheetArg(a, 0), n = sheetArg(a, 1), pv = sheetArg(a, 2), fv = sheetOpt(a, 3, 0), t = sheetOpt(a, 4, 0) ? 1 : 0;
+    if (n === 0) throw sheetErr("#NUM");
+    if (r === 0) return -(pv + fv) / n;
+    const g = Math.pow(1 + r, n);
+    return -(r * (fv + pv * g)) / ((1 + r * t) * (g - 1));
+  },
+  FV: (a) => {
+    const r = sheetArg(a, 0), n = sheetArg(a, 1), pmt = sheetArg(a, 2), pv = sheetOpt(a, 3, 0), t = sheetOpt(a, 4, 0) ? 1 : 0;
+    if (r === 0) return -(pv + pmt * n);
+    const g = Math.pow(1 + r, n);
+    return -(pv * g + pmt * (1 + r * t) * (g - 1) / r);
+  },
+  PV: (a) => {
+    const r = sheetArg(a, 0), n = sheetArg(a, 1), pmt = sheetArg(a, 2), fv = sheetOpt(a, 3, 0), t = sheetOpt(a, 4, 0) ? 1 : 0;
+    if (r === 0) return -(fv + pmt * n);
+    const g = Math.pow(1 + r, n);
+    return -(fv + pmt * (1 + r * t) * (g - 1) / r) / g;
+  },
+  NPER: (a) => {
+    const r = sheetArg(a, 0), pmt = sheetArg(a, 1), pv = sheetArg(a, 2), fv = sheetOpt(a, 3, 0), t = sheetOpt(a, 4, 0) ? 1 : 0;
+    if (r === 0) { if (pmt === 0) throw sheetErr("#NUM"); return -(pv + fv) / pmt; }
+    const k = pmt * (1 + r * t), q = (k - fv * r) / (k + pv * r);
+    if (!(q > 0) || r <= -1) throw sheetErr("#NUM");
+    return Math.log(q) / Math.log(1 + r);
+  },
+  RATE: (a) => {
+    const n = sheetArg(a, 0), pmt = sheetArg(a, 1), pv = sheetArg(a, 2), fv = sheetOpt(a, 3, 0), t = sheetOpt(a, 4, 0) ? 1 : 0, guess = sheetOpt(a, 5, 0.1);
+    if (n <= 0) throw sheetErr("#NUM");
+    const f = (x) => { if (Math.abs(x) < 1e-10) return pv + pmt * n + fv; const g = Math.pow(1 + x, n); return pv * g + pmt * (1 + x * t) * (g - 1) / x + fv; };
+    return sheetSolve(f, guess, Math.max(1, Math.abs(pv) + Math.abs(pmt) * n + Math.abs(fv)));
+  },
+};
+function sheetEval(expr, seen) {
+  const v = sheetEvalNode(sheetParse(expr), seen);
+  if (Array.isArray(v)) throw sheetErr("#VALUE");
+  if (v === null || v === undefined) return 0;     // =A1 with A1 blank shows 0, as in Excel
+  if (typeof v === "number") return sheetFinite(v);
+  return v;
+}
+function sheetFormat(v) {
+  if (typeof v === "boolean") return v ? "TRUE" : "FALSE";
+  if (typeof v !== "number") return String(v);
+  let x = Number(v.toPrecision(10));               // up to 10 significant digits, like Excel's General format
+  if (Math.abs(x) < 5e-11) x = 0;
+  for (let d = 10; d >= 0; d--) {                  // only as many decimals as fit the cell, so no digit is cut off
+    const s = x.toLocaleString(undefined, { maximumFractionDigits: d });
+    if (s.length <= 11) return s;
+  }
+  return x.toExponential(4);
+}
+function sheetRender() {
+  sheetMemo = new Map();
+  try {
+    for (const c of SHEET_COLS) for (let r = 1; r <= SHEET_ROWS; r++) {
+      const id = c + r, inp = sheetCellInput(id);
+      if (!inp || document.activeElement === inp) continue;
+      inp.classList.remove("err");
+      if (sheet[id] === undefined) { inp.value = ""; continue; }
+      try { inp.value = sheetFormat(sheetValue(id, new Set())); }
+      catch (err) { inp.value = String(err.message).startsWith("#") ? err.message : "#ERROR"; inp.classList.add("err"); }
+    }
+  } finally { sheetMemo = null; }
+}
+function sheetSave() {
+  if (!currentState) return;
+  currentState.sheet = sheet;
+  saveState(currentKey, currentState);
+}
+function sheetLoad() {
+  sheet = (currentState && currentState.sheet) || {};
+  sheetRender();
+}
+(function initSheet() {
+  sheetBuild();
+  SHEET_HINT = document.getElementById("sheetHint").innerHTML;
+  const panel = document.getElementById("sheetPanel"), header = document.getElementById("sheetHeader");
+  let dragging = false, ox = 0, oy = 0;
+  header.addEventListener("mousedown", (e) => {
+    if (e.target.tagName === "BUTTON") return;
+    dragging = true; const r = panel.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top;
+  });
+  document.addEventListener("mousemove", (e) => {
+    if (!dragging) return; panel.style.left = (e.clientX - ox) + "px"; panel.style.top = (e.clientY - oy) + "px";
+  });
+  document.addEventListener("mouseup", () => { dragging = false; });
+})();
+
+
+
+
+backupInit();</script></body></html>
